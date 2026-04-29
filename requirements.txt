@@ -1,0 +1,4 @@
+textual>=8.0.0
+textual-dev>=1.0.0
+sqlmodel>=0.0.21
+psutil>=5.9.0

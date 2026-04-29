@@ -1,0 +1,876 @@
+/* ============================================================
+   Imago — Textual CSS Theme
+   Dark professional palette, inspired by GitHub dark.
+   ============================================================ */
+
+/* ─── Base ─────────────────────────────────────────────────── */
+
+Screen {
+    background: #0d1117;
+    color: #c9d1d9;
+}
+
+/* ─── Directory Picker Modal ────────────────────────────────── */
+
+DirectoryPickerModal {
+    align: center middle;
+}
+
+#dir-picker {
+    background: #161b22;
+    border: solid #58a6ff;
+    padding: 1 2;
+    width: 70;
+    height: 32;
+}
+
+#picker-title {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 0;
+}
+
+#picker-current {
+    color: #3fb950;
+    padding-bottom: 1;
+}
+
+#dir-tree {
+    background: #010409;
+    border: solid #30363d;
+    height: 1fr;
+    margin-bottom: 1;
+}
+
+#picker-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+/* ─── Inline Browse / Create Dir buttons ────────────────────── */
+
+.btn-inline {
+    min-width: 12;
+    width: 12;
+    margin: 0 0 1 1;
+}
+
+#dir-input-row {
+    height: auto;
+}
+
+#dest-dir-row {
+    height: auto;
+}
+
+/* ─── Header / Footer ───────────────────────────────────────── */
+
+Header {
+    background: #161b22;
+    color: #58a6ff;
+    text-style: bold;
+}
+
+Footer {
+    background: #161b22;
+    color: #8b949e;
+}
+
+/* ─── Sidebar (Dashboard) ───────────────────────────────────── */
+
+#sidebar {
+    width: 26;
+    background: #161b22;
+    border-right: solid #30363d;
+    padding: 1 2;
+}
+
+.section-label {
+    color: #58a6ff;
+    text-style: bold;
+    padding-top: 1;
+    padding-bottom: 0;
+}
+
+#lbl-library-name {
+    color: #3fb950;
+    padding-bottom: 1;
+    overflow: hidden;
+}
+
+#main-panel {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#cases-title {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 1;
+    width: 100%;
+    text-align: center;
+}
+
+/* ─── Detail Panel (right panel, below tree) ────────────────── */
+
+#detail-section {
+    height: 1fr;
+    border-top: solid #30363d;
+    padding: 1 1;
+}
+
+.detail-heading {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+.detail-key {
+    color: #8b949e;
+    width: 16;
+}
+
+.detail-val {
+    color: #c9d1d9;
+    width: 1fr;
+}
+
+/* ─── Case Tree ─────────────────────────────────────────────── */
+
+#case-tree {
+    background: #0d1117;
+    height: 1fr;
+    border: solid #30363d;
+    padding: 0 1;
+}
+
+#case-tree:focus {
+    border: solid #58a6ff;
+}
+
+#case-tree > .tree--cursor {
+    background: #1f6feb;
+    color: #ffffff;
+}
+
+#case-tree > .tree--hover {
+    background: #21262d;
+}
+
+#case-tree > .tree--guides {
+    color: #30363d;
+}
+
+#case-tree > .tree--guides-selected {
+    color: #58a6ff;
+}
+
+/* ─── Confirm Delete Modal ──────────────────────────────────── */
+
+ConfirmDeleteModal {
+    align: center middle;
+}
+
+#confirm-panel {
+    background: #161b22;
+    border: solid #f85149;
+    padding: 1 2;
+    width: 60;
+    height: auto;
+}
+
+#confirm-title {
+    color: #f85149;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+#confirm-msg {
+    color: #c9d1d9;
+    padding-bottom: 1;
+}
+
+#confirm-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+/* ─── Buttons ───────────────────────────────────────────────── */
+
+Button {
+    background: #21262d;
+    border: tall #30363d;
+    color: #c9d1d9;
+    margin: 0 0 1 0;
+    min-width: 20;
+}
+
+Button:hover {
+    background: #30363d;
+    border: tall #58a6ff;
+    color: #ffffff;
+}
+
+Button.-primary {
+    background: #1f6feb;
+    border: tall #388bfd;
+    color: #ffffff;
+}
+
+Button.-primary:hover {
+    background: #388bfd;
+    border: tall #58a6ff;
+}
+
+Button.-warning {
+    background: #5a3e00;
+    border: tall #d29922;
+    color: #ffffff;
+}
+
+Button.-warning:hover {
+    background: #7a5500;
+    border: tall #e3b341;
+}
+
+Button.-error {
+    background: #6e1a1a;
+    border: tall #f85149;
+    color: #ffffff;
+}
+
+Button.-error:hover {
+    background: #8b2020;
+}
+
+.btn-secondary {
+    background: #161b22;
+    border: tall #30363d;
+    color: #8b949e;
+}
+
+/* ─── Inputs ────────────────────────────────────────────────── */
+
+Input {
+    background: #010409;
+    border: tall #30363d;
+    color: #c9d1d9;
+    margin-bottom: 1;
+}
+
+Input:focus {
+    border: tall #58a6ff;
+}
+
+/* ─── DataTable ─────────────────────────────────────────────── */
+
+DataTable {
+    background: #0d1117;
+    border: solid #30363d;
+    height: 1fr;
+}
+
+DataTable > .datatable--header {
+    background: #161b22;
+    color: #58a6ff;
+    text-style: bold;
+}
+
+DataTable > .datatable--cursor {
+    background: #1f6feb;
+    color: #ffffff;
+}
+
+DataTable > .datatable--hover {
+    background: #21262d;
+}
+
+/* ─── ProgressBar ───────────────────────────────────────────── */
+
+ProgressBar {
+    margin: 1 0;
+}
+
+ProgressBar > .bar--bar {
+    color: #3fb950;
+}
+
+ProgressBar > .bar--complete {
+    color: #58a6ff;
+}
+
+/* ─── Log Viewer ────────────────────────────────────────────── */
+
+#log-viewer {
+    background: #010409;
+    border: solid #30363d;
+    height: 1fr;
+    color: #8b949e;
+    margin-top: 1;
+}
+
+/* ─── Labels and metadata ───────────────────────────────────── */
+
+.label {
+    color: #8b949e;
+    width: 14;
+}
+
+.hash-label {
+    color: #8b949e;
+    width: 10;
+    text-style: bold;
+}
+
+.hash-value {
+    color: #3fb950;
+    text-style: bold;
+    width: 1fr;
+}
+
+.meta {
+    color: #8b949e;
+    padding-bottom: 1;
+}
+
+.field-label {
+    color: #8b949e;
+    padding-bottom: 0;
+}
+
+.preview-label {
+    color: #58a6ff;
+    padding-bottom: 1;
+}
+
+.warning-msg {
+    color: #d29922;
+    padding-bottom: 1;
+}
+
+.error-msg {
+    color: #f85149;
+    padding-bottom: 1;
+}
+
+.spacer {
+    height: 1;
+}
+
+.btn-desc {
+    color: #8b949e;
+    padding-bottom: 1;
+    padding-left: 2;
+}
+
+/* ─── Forms ─────────────────────────────────────────────────── */
+
+NewCaseScreen {
+    align: center middle;
+}
+
+#new-case-form {
+    border: solid #30363d;
+    padding: 1 2;
+    width: 64;
+    height: auto;
+    background: #161b22;
+}
+
+#form-title {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+#form-buttons {
+    margin-top: 1;
+}
+
+/* ─── Acquisition Type Screen ───────────────────────────────── */
+
+AcquisitionTypeScreen {
+    align: center middle;
+}
+
+#acq-type-panel {
+    border: solid #30363d;
+    padding: 1 2;
+    width: 64;
+    height: auto;
+    background: #161b22;
+}
+
+#acq-title {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+#acq-case-meta {
+    color: #8b949e;
+    padding-bottom: 1;
+}
+
+/* ─── Source Select Screen ──────────────────────────────────── */
+
+#source-panel {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#source-title {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+#source-buttons {
+    margin-top: 1;
+    height: auto;
+}
+
+.selected-path-label {
+    color: #3fb950;
+    text-style: bold;
+    padding: 0 0 1 0;
+    width: 100%;
+}
+
+#dir-tree {
+    background: #010409;
+    border: solid #30363d;
+    height: 1fr;
+    margin-bottom: 1;
+}
+
+#dir-tree:focus {
+    border: solid #58a6ff;
+}
+
+/* ─── Destination Screen ────────────────────────────────────── */
+
+#dest-layout {
+    height: 1fr;
+}
+
+#dest-tree-panel {
+    width: 1fr;
+    padding: 1 1 1 2;
+    border-right: solid #30363d;
+}
+
+#dest-tree-title {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 0;
+}
+
+#dest-dir-tree {
+    background: #010409;
+    border: solid #30363d;
+    height: 1fr;
+    margin-top: 1;
+}
+
+#dest-dir-tree:focus {
+    border: solid #58a6ff;
+}
+
+#dest-form-panel {
+    width: 1fr;
+    padding: 1 2;
+}
+
+#dest-title {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+#dest-buttons {
+    margin-top: 1;
+}
+
+#dest-selected-path {
+    color: #3fb950;
+    text-style: bold;
+    padding: 0 0 0 0;
+    width: 100%;
+}
+
+/* ─── Acquire Screen ────────────────────────────────────────── */
+
+#lbl-source,
+#lbl-dest {
+    width: 1fr;
+}
+
+#acquire-panel {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#acq-heading {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+#stats-row {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#lbl-status {
+    padding-top: 1;
+}
+
+#btn-row {
+    height: auto;
+    margin-top: 1;
+}
+
+/* ─── Complete Screen ───────────────────────────────────────── */
+
+#complete-panel {
+    border: solid #3fb950;
+    padding: 1 2;
+    margin: 1 4;
+    width: 92;
+    height: auto;
+    background: #0d1117;
+}
+
+#complete-title {
+    color: #3fb950;
+    text-style: bold;
+    text-align: center;
+    padding-bottom: 1;
+    content-align: center middle;
+}
+
+.complete-section {
+    color: #58a6ff;
+    text-style: bold;
+    padding-top: 1;
+    padding-bottom: 0;
+}
+
+.complete-key {
+    color: #8b949e;
+    width: 14;
+}
+
+.complete-val {
+    color: #c9d1d9;
+    width: 1fr;
+}
+
+#report-status {
+    padding-top: 1;
+}
+
+#complete-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+/* ─── Quick Tools Selection Screen ─────────────────────────── */
+
+QuickToolsScreen {
+    align: center middle;
+}
+
+#qt-select-panel {
+    background: #161b22;
+    border: solid #30363d;
+    padding: 1 2;
+    width: 64;
+    height: auto;
+}
+
+#qt-title {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 0;
+}
+
+/* ─── Quick Run Screen ──────────────────────────────────────── */
+
+#qt-setup-panel {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#qt-setup-heading {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+/* Recovery horizontal split layout */
+
+#qt-rec-layout {
+    height: 1fr;
+}
+
+#qt-rec-source-panel {
+    width: 3fr;
+    padding: 0 1 0 0;
+    border-right: solid #30363d;
+}
+
+#qt-rec-controls-panel {
+    width: 2fr;
+    padding: 0 0 0 1;
+}
+
+#qt-tool-desc {
+    width: 1fr;
+}
+
+#qt-source-toggle,
+#qt-tool-row1,
+#qt-tool-row2,
+#rec-tool-toggle {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#qt-source-toggle Button,
+#qt-tool-row1 Button,
+#qt-tool-row2 Button,
+#rec-tool-toggle Button {
+    min-width: 16;
+    margin: 0 1 0 0;
+}
+
+#rec-setup-panel {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#rec-setup-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+#qt-device-table,
+#qt-rec-device-table {
+    height: 1fr;
+    border: solid #30363d;
+    background: #0d1117;
+    margin-bottom: 1;
+}
+
+#qt-source-tree {
+    height: 1fr;
+    background: #010409;
+    border: solid #30363d;
+    margin-bottom: 1;
+}
+
+#qt-source-tree:focus {
+    border: solid #58a6ff;
+}
+
+#qt-dest-dir-row {
+    height: auto;
+}
+
+#qt-dest-dir-label {
+    padding-left: 1;
+    width: 1fr;
+}
+
+#qt-setup-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+#qt-run-panel {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#qt-status {
+    text-style: bold;
+    padding-bottom: 1;
+    width: 1fr;
+}
+
+#qt-log {
+    background: #010409;
+    border: solid #30363d;
+    height: 1fr;
+    color: #8b949e;
+    margin-top: 1;
+}
+
+#qt-run-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+/* ─── Quick Mount Screen ────────────────────────────────────── */
+
+#mount-layout {
+    height: 1fr;
+}
+
+#mount-tree-panel {
+    width: 2fr;
+    padding: 1 1 1 2;
+    border-right: solid #30363d;
+}
+
+#mount-file-tree {
+    height: 1fr;
+    background: #010409;
+    border: solid #30363d;
+    margin-top: 1;
+}
+
+#mount-file-tree:focus {
+    border: solid #58a6ff;
+}
+
+#mount-controls-panel {
+    width: 3fr;
+    padding: 1 2;
+}
+
+#mount-heading {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 0;
+}
+
+#mount-btn-row {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#mount-log {
+    background: #010409;
+    border: solid #30363d;
+    height: 8;
+    color: #8b949e;
+    margin: 1 0;
+}
+
+#mount-table {
+    height: 8;
+    border: solid #30363d;
+    background: #0d1117;
+    margin: 1 0;
+}
+
+#mount-action-row {
+    height: auto;
+}
+
+/* ─── Recovery Browser Screen ──────────────────────────────── */
+
+#rb-panel {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#rb-heading {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 0;
+}
+
+#rb-meta,
+#rb-desc,
+#rb-status {
+    width: 1fr;
+}
+
+#rb-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+/* ─── Recovery Verify Screen ────────────────────────────────── */
+
+#rv-panel {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#rv-heading {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 0;
+}
+
+#rv-log {
+    background: #010409;
+    border: solid #30363d;
+    height: 1fr;
+    color: #8b949e;
+    margin-top: 1;
+}
+
+#rv-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+/* ─── Create Directory Modal ────────────────────────────────── */
+
+CreateDirectoryModal {
+    align: center middle;
+}
+
+#create-dir-panel {
+    background: #161b22;
+    border: solid #58a6ff;
+    padding: 1 2;
+    width: 60;
+    height: auto;
+}
+
+#create-dir-title {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 0;
+}
+
+#create-dir-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+/* ─── Library Name Modal ────────────────────────────────────── */
+
+LibraryNameModal {
+    align: center middle;
+}
+
+#lib-name-modal {
+    background: #161b22;
+    border: solid #58a6ff;
+    padding: 1 2;
+    width: 60;
+    height: auto;
+}
+
+#lib-modal-title {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 0;
+}
+
+#lib-modal-location {
+    padding-bottom: 1;
+}
+
+#lib-modal-buttons {
+    height: auto;
+    margin-top: 1;
+}

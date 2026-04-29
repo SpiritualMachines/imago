@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+pip-wheel-metadata/
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Environment variables
+.env
+.envrc
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Textual dev
+.textual/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Acquired evidence and reports (never commit case data)
+*.img
+*.sqfs
+*.dc3dd.log
+*.manifest.txt
+*.report.txt
