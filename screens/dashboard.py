@@ -71,8 +71,12 @@ class DashboardScreen(Screen):
             Vertical(
                 Label("Library:", classes="section-label"),
                 Label("No library selected", id="lbl-library-name"),
-                Button("Select Library", id="btn-select-library", classes="btn-secondary"),
-                Button("Create Library", id="btn-create-library", classes="btn-secondary"),
+                Button(
+                    "Select Library", id="btn-select-library", classes="btn-secondary"
+                ),
+                Button(
+                    "Create Library", id="btn-create-library", classes="btn-secondary"
+                ),
                 Button("Quick Tools", id="btn-quick-tools"),
                 Label("", classes="spacer"),
                 Label("Cases:", classes="section-label"),
@@ -95,8 +99,11 @@ class DashboardScreen(Screen):
                 Tree("Cases", id="case-tree"),
                 # Detail panel — always present, content updates on highlight
                 Vertical(
-                    Label("Highlight a case or acquisition to see details.",
-                          id="detail-heading", classes="detail-heading"),
+                    Label(
+                        "Highlight a case or acquisition to see details.",
+                        id="detail-heading",
+                        classes="detail-heading",
+                    ),
                     Horizontal(
                         Label("", id="detail-k1", classes="detail-key"),
                         Label("", id="detail-v1", classes="detail-val"),
@@ -208,6 +215,8 @@ class DashboardScreen(Screen):
         self.query_one("#btn-verify", Button).disabled = True
         self._clear_detail()
 
+        first_node = None
+
         with get_session() as session:
             cases = session.exec(select(Case).order_by(Case.created_at.desc())).all()
 
@@ -218,9 +227,15 @@ class DashboardScreen(Screen):
 
                 case_node = tree.root.add(
                     case_label,
-                    data={"type": "case", "id": case.id, "case_number": case.case_number},
+                    data={
+                        "type": "case",
+                        "id": case.id,
+                        "case_number": case.case_number,
+                    },
                     expand=True,
                 )
+                if first_node is None:
+                    first_node = case_node
 
                 evidences = session.exec(
                     select(Evidence)
@@ -272,7 +287,8 @@ class DashboardScreen(Screen):
                             rec_label.append(rec.tool)
                             if rec.started_at:
                                 rec_label.append(
-                                    f"  {rec.started_at.strftime('%Y-%m-%d')}", style="dim"
+                                    f"  {rec.started_at.strftime('%Y-%m-%d')}",
+                                    style="dim",
                                 )
                             rec_label.append(f"  {rec.status}", style=rec_style)
 
@@ -290,11 +306,24 @@ class DashboardScreen(Screen):
                     else:
                         case_node.add_leaf(ev_label, data=ev_data)
 
+        # After clear()+rebuild the cursor lands on the invisible root, so the
+        # initial NodeHighlighted carries no data and buttons stay disabled.
+        # After clear()+rebuild the cursor_line doesn't change (first node is
+        # still line 0), so watch_cursor_line sees no change and never posts
+        # NodeHighlighted. Apply selection state directly instead.
+        if first_node is not None:
+            self.call_after_refresh(
+                lambda n=first_node: self._apply_node_selection(n.data)
+            )
+
     # ── Tree events ───────────────────────────────────────────────────────────
 
     def on_tree_node_highlighted(self, event: Tree.NodeHighlighted) -> None:
         """Track the highlighted node and update the detail panel and button states."""
-        data = event.node.data
+        self._apply_node_selection(event.node.data)
+
+    def _apply_node_selection(self, data) -> None:
+        """Apply button states and detail panel for the given node data dict."""
         node_type = data.get("type") if data else None
 
         is_case = node_type == "case"
@@ -349,7 +378,7 @@ class DashboardScreen(Screen):
     def _set_detail_rows(self, heading: str, rows: list[tuple[str, str]]) -> None:
         """Populate the detail panel heading and up to _DETAIL_ROW_COUNT key/value rows."""
         self.query_one("#detail-heading", Label).update(heading)
-        for i, (key, val) in enumerate(rows[:self._DETAIL_ROW_COUNT], start=1):
+        for i, (key, val) in enumerate(rows[: self._DETAIL_ROW_COUNT], start=1):
             self.query_one(f"#detail-k{i}", Label).update(key)
             self.query_one(f"#detail-v{i}", Label).update(val)
         for i in range(len(rows) + 1, self._DETAIL_ROW_COUNT + 1):
@@ -396,7 +425,8 @@ class DashboardScreen(Screen):
             duration = _duration(ev.started_at, ev.completed_at)
             size = (
                 f"{ev.bytes_copied:,} bytes ({_fmt_bytes(ev.bytes_copied)})"
-                if ev.bytes_copied else "N/A"
+                if ev.bytes_copied
+                else "N/A"
             )
             source = ev.source_path or "N/A"
             destination = ev.destination_path or "N/A"
@@ -434,14 +464,18 @@ class DashboardScreen(Screen):
                 return
             tool = rec.tool.capitalize()
             status = rec.status
-            date = rec.started_at.strftime("%Y-%m-%d %H:%M") if rec.started_at else "N/A"
+            date = (
+                rec.started_at.strftime("%Y-%m-%d %H:%M") if rec.started_at else "N/A"
+            )
             duration = _duration(rec.started_at, rec.completed_at)
             file_count = str(rec.file_count) if rec.file_count is not None else "N/A"
             output_dir = rec.output_directory or "N/A"
             error = rec.error_message or ""
             hashed_count = len(
                 session.exec(
-                    select(RecoveredFile).where(RecoveredFile.recovery_id == recovery_id)
+                    select(RecoveredFile).where(
+                        RecoveredFile.recovery_id == recovery_id
+                    )
                 ).all()
             )
 
@@ -490,6 +524,7 @@ class DashboardScreen(Screen):
 
     def action_quick_tools(self) -> None:
         from screens.quick_tools import QuickToolsScreen
+
         self.app.push_screen(QuickToolsScreen())
 
     def action_select_library(self) -> None:
@@ -528,6 +563,7 @@ class DashboardScreen(Screen):
         if not data or data.get("type") != "case":
             return
         from screens.acq_type import AcquisitionTypeScreen
+
         self.app.push_screen(AcquisitionTypeScreen(case_id=data["id"]))
 
     def action_recover(self) -> None:
@@ -541,6 +577,7 @@ class DashboardScreen(Screen):
         ):
             return
         from screens.recovery import RecoveryScreen
+
         self.app.push_screen(RecoveryScreen(evidence_id=data["id"]))
 
     def action_browse_files(self) -> None:
@@ -549,26 +586,34 @@ class DashboardScreen(Screen):
         if not data or data.get("type") != "recovery":
             return
         from screens.recovery_browser import RecoveryBrowserScreen
+
         self.app.push_screen(RecoveryBrowserScreen(recovery_id=data["id"]))
 
     def action_verify_files(self) -> None:
         """Open the hash verification screen for the highlighted complete recovery node."""
         data = self._selected_node_data
-        if not data or data.get("type") != "recovery" or data.get("status") != "complete":
+        if (
+            not data
+            or data.get("type") != "recovery"
+            or data.get("status") != "complete"
+        ):
             return
         from screens.recovery_verify import RecoveryVerifyScreen
+
         self.app.push_screen(RecoveryVerifyScreen(recovery_id=data["id"]))
 
     def action_new_case(self) -> None:
         if get_current_library() is None:
             return
         from screens.new_case import NewCaseScreen
+
         self.app.push_screen(NewCaseScreen(), self._on_case_created)
 
     def _on_case_created(self, case_id: int | None) -> None:
         if case_id is not None:
             self._load_cases()
             from screens.acq_type import AcquisitionTypeScreen
+
             self.app.push_screen(AcquisitionTypeScreen(case_id=case_id))
 
     # ── Delete ────────────────────────────────────────────────────────────────

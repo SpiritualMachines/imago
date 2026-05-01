@@ -12,7 +12,12 @@ from textual.events import Key
 from textual.widgets import Button
 
 from core.devices import check_lsblk_available
-from core.imaging import check_dc3dd_available
+from core.imaging import (
+    check_dc3dd_available,
+    check_ewfacquire_available,
+    check_aff4_available,
+)
+from core.conversion import check_ewfexport_available
 from core.directory import check_mksquashfs_available
 from core.recovery import (
     check_photorec_available,
@@ -41,6 +46,21 @@ def _check_dependencies() -> list[str]:
         warnings.append(
             "dc3dd not found — disk imaging will be unavailable. "
             "Install with: sudo dnf install dc3dd  (Fedora) or  sudo apt install dc3dd  (Ubuntu)"
+        )
+    if not check_ewfacquire_available():
+        warnings.append(
+            "ewfacquire not found — EWF (.E01) format imaging unavailable (optional). "
+            "Install with: sudo dnf install ewftools  (Fedora) or  sudo apt install ewf-tools  (Ubuntu)"
+        )
+    if not check_aff4_available():
+        warnings.append(
+            "aff4imager not found — AFF4 format imaging unavailable (optional). "
+            "Note: AFF4 support requires the c-aff4 package, which is not in standard repos."
+        )
+    if not check_ewfexport_available():
+        warnings.append(
+            "ewfexport not found — EWF-to-raw conversion unavailable (optional). "
+            "Install with: sudo dnf install ewftools  (Fedora) or  sudo apt install ewf-tools  (Ubuntu)"
         )
     if not check_mksquashfs_available():
         warnings.append(

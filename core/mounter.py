@@ -37,11 +37,13 @@ class MountRecord:
 
     image_path: str
     image_type: str
-    mount_point: str                                         # primary mount point for keying/display
-    all_mount_points: list[str] = field(default_factory=list)  # includes partition sub-mounts
-    loop_device: Optional[str] = None                       # set when losetup was used
-    nbd_device: Optional[str] = None                        # set when qemu-nbd was used
-    fuse_dir: Optional[str] = None                          # intermediate FUSE mount point
+    mount_point: str  # primary mount point for keying/display
+    all_mount_points: list[str] = field(
+        default_factory=list
+    )  # includes partition sub-mounts
+    loop_device: Optional[str] = None  # set when losetup was used
+    nbd_device: Optional[str] = None  # set when qemu-nbd was used
+    fuse_dir: Optional[str] = None  # intermediate FUSE mount point
     read_only: bool = True
 
 
@@ -50,26 +52,26 @@ class MountResult:
     """Result of a mount attempt."""
 
     success: bool
-    mount_point: str = ""   # comma-separated if multiple partitions were mounted
+    mount_point: str = ""  # comma-separated if multiple partitions were mounted
     error: Optional[str] = None
 
 
 # Maps lowercase file extension to (human-readable name, strategy key)
 _IMAGE_TYPES: dict[str, tuple[str, str]] = {
-    ".img":   ("Raw Disk Image",               "loop"),
-    ".dd":    ("Raw Disk Image",               "loop"),
-    ".raw":   ("Raw Disk Image",               "loop"),
-    ".bin":   ("Raw Disk Image",               "loop"),
-    ".sqfs":  ("SquashFS",                     "squashfs"),
-    ".sfs":   ("SquashFS",                     "squashfs"),
-    ".iso":   ("ISO 9660",                     "iso"),
-    ".e01":   ("Expert Witness Format (EWF)",  "ewf"),
-    ".vmdk":  ("VMware Disk Image",            "nbd"),
-    ".vhd":   ("Virtual Hard Disk",            "nbd"),
-    ".vhdx":  ("Virtual Hard Disk (VHDX)",     "nbd"),
-    ".qcow2": ("QCOW2",                        "nbd"),
-    ".qcow":  ("QCOW",                         "nbd"),
-    ".aff":   ("Advanced Forensic Format",     "aff"),
+    ".img": ("Raw Disk Image", "loop"),
+    ".dd": ("Raw Disk Image", "loop"),
+    ".raw": ("Raw Disk Image", "loop"),
+    ".bin": ("Raw Disk Image", "loop"),
+    ".sqfs": ("SquashFS", "squashfs"),
+    ".sfs": ("SquashFS", "squashfs"),
+    ".iso": ("ISO 9660", "iso"),
+    ".e01": ("Expert Witness Format (EWF)", "ewf"),
+    ".vmdk": ("VMware Disk Image", "nbd"),
+    ".vhd": ("Virtual Hard Disk", "nbd"),
+    ".vhdx": ("Virtual Hard Disk (VHDX)", "nbd"),
+    ".qcow2": ("QCOW2", "nbd"),
+    ".qcow": ("QCOW", "nbd"),
+    ".aff": ("Advanced Forensic Format", "aff"),
 }
 
 
@@ -84,6 +86,7 @@ def list_active_mounts() -> list[MountRecord]:
 
 
 # ── Internal helpers ──────────────────────────────────────────────────────────
+
 
 def _run(cmd: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
@@ -112,7 +115,10 @@ def _try_remove_dir(path: str) -> None:
 
 # ── Public API ────────────────────────────────────────────────────────────────
 
-def mount_image(image_path: str, on_log: LogCallback, read_only: bool = True) -> MountResult:
+
+def mount_image(
+    image_path: str, on_log: LogCallback, read_only: bool = True
+) -> MountResult:
     """
     Mount a disk image.
 
@@ -171,7 +177,10 @@ def unmount_image(mount_point: str, on_log: LogCallback) -> bool:
         on_log("info", f"Unmounting {mp}")
         r = _run(["umount", mp])
         if r.returncode != 0:
-            on_log("warn", f"umount failed: {r.stderr.strip()} — retrying with lazy unmount")
+            on_log(
+                "warn",
+                f"umount failed: {r.stderr.strip()} — retrying with lazy unmount",
+            )
             _run(["umount", "-l", mp])
         _try_remove_dir(mp)
 
@@ -200,17 +209,24 @@ def unmount_image(mount_point: str, on_log: LogCallback) -> bool:
 
 # ── Mount strategies ──────────────────────────────────────────────────────────
 
+
 def _mount_squashfs(path: Path, on_log: LogCallback) -> MountResult:
     # SquashFS is a read-only filesystem by design; the rw option is ignored.
     mp = _make_mount_dir(path.stem)
-    on_log("info", f"Mounting SquashFS at {mp} (read-only — SquashFS does not support writes)")
+    on_log(
+        "info",
+        f"Mounting SquashFS at {mp} (read-only — SquashFS does not support writes)",
+    )
     r = _run(["mount", "-t", "squashfs", "-o", "loop,ro", str(path), str(mp)])
     if r.returncode != 0:
         _try_remove_dir(str(mp))
         return MountResult(success=False, error=r.stderr.strip() or "mount failed")
     record = MountRecord(
-        image_path=str(path), image_type="squashfs",
-        mount_point=str(mp), all_mount_points=[str(mp)], read_only=True,
+        image_path=str(path),
+        image_type="squashfs",
+        mount_point=str(mp),
+        all_mount_points=[str(mp)],
+        read_only=True,
     )
     _active_mounts[str(mp)] = record
     return MountResult(success=True, mount_point=str(mp))
@@ -219,14 +235,20 @@ def _mount_squashfs(path: Path, on_log: LogCallback) -> MountResult:
 def _mount_iso(path: Path, on_log: LogCallback) -> MountResult:
     # ISO 9660 is a read-only filesystem by design; the rw option is ignored.
     mp = _make_mount_dir(path.stem)
-    on_log("info", f"Mounting ISO 9660 at {mp} (read-only — ISO 9660 does not support writes)")
+    on_log(
+        "info",
+        f"Mounting ISO 9660 at {mp} (read-only — ISO 9660 does not support writes)",
+    )
     r = _run(["mount", "-t", "iso9660", "-o", "loop,ro", str(path), str(mp)])
     if r.returncode != 0:
         _try_remove_dir(str(mp))
         return MountResult(success=False, error=r.stderr.strip() or "mount failed")
     record = MountRecord(
-        image_path=str(path), image_type="iso9660",
-        mount_point=str(mp), all_mount_points=[str(mp)], read_only=True,
+        image_path=str(path),
+        image_type="iso9660",
+        mount_point=str(mp),
+        all_mount_points=[str(mp)],
+        read_only=True,
     )
     _active_mounts[str(mp)] = record
     return MountResult(success=True, mount_point=str(mp))
@@ -276,7 +298,9 @@ def _mount_raw(path: Path, on_log: LogCallback, read_only: bool = True) -> Mount
     else:
         # No partition table — treat as a single filesystem image.
         mp = _make_mount_dir(path.stem)
-        on_log("info", f"No partition table found — mounting as single filesystem at {mp}")
+        on_log(
+            "info", f"No partition table found — mounting as single filesystem at {mp}"
+        )
         r = _run(["mount", "-o", mount_opt, loop_dev, str(mp)])
         if r.returncode == 0:
             all_mps.append(str(mp))
@@ -287,19 +311,27 @@ def _mount_raw(path: Path, on_log: LogCallback, read_only: bool = True) -> Mount
 
     if not all_mps:
         _run(["losetup", "-d", loop_dev])
-        return MountResult(success=False, error="No partitions could be mounted (unsupported filesystem?)")
+        return MountResult(
+            success=False,
+            error="No partitions could be mounted (unsupported filesystem?)",
+        )
 
     primary = all_mps[0]
     record = MountRecord(
-        image_path=str(path), image_type="raw",
-        mount_point=primary, all_mount_points=all_mps,
-        loop_device=loop_dev, read_only=read_only,
+        image_path=str(path),
+        image_type="raw",
+        mount_point=primary,
+        all_mount_points=all_mps,
+        loop_device=loop_dev,
+        read_only=read_only,
     )
     _active_mounts[primary] = record
     return MountResult(success=True, mount_point=", ".join(all_mps))
 
 
-def _mount_inner_loop(device: Path, image_path: str, label: str, on_log: LogCallback) -> MountResult:
+def _mount_inner_loop(
+    device: Path, image_path: str, label: str, on_log: LogCallback
+) -> MountResult:
     """
     Attach a FUSE-exposed inner image file as a loop device and mount its partitions.
 
@@ -309,7 +341,9 @@ def _mount_inner_loop(device: Path, image_path: str, label: str, on_log: LogCall
     """
     r = _run(["losetup", "-f", "--show", "-P", "--read-only", str(device)])
     if r.returncode != 0:
-        return MountResult(success=False, error=r.stderr.strip() or "losetup failed on inner image")
+        return MountResult(
+            success=False, error=r.stderr.strip() or "losetup failed on inner image"
+        )
 
     loop_dev = r.stdout.strip()
     on_log("info", f"Loop device: {loop_dev}")
@@ -345,9 +379,12 @@ def _mount_inner_loop(device: Path, image_path: str, label: str, on_log: LogCall
 
     primary = all_mps[0]
     record = MountRecord(
-        image_path=image_path, image_type="raw",
-        mount_point=primary, all_mount_points=all_mps,
-        loop_device=loop_dev, read_only=True,
+        image_path=image_path,
+        image_type="raw",
+        mount_point=primary,
+        all_mount_points=all_mps,
+        loop_device=loop_dev,
+        read_only=True,
     )
     _active_mounts[primary] = record
     return MountResult(success=True, mount_point=", ".join(all_mps))
@@ -384,7 +421,10 @@ def _mount_ewf(path: Path, on_log: LogCallback) -> MountResult:
         _try_remove_dir(str(fuse_dir))
         return MountResult(success=False, error="ewfmount did not expose ewf1")
 
-    on_log("info", "EWF FUSE layer ready — mounting inner image (read-only; EWF FUSE is always RO)...")
+    on_log(
+        "info",
+        "EWF FUSE layer ready — mounting inner image (read-only; EWF FUSE is always RO)...",
+    )
     result = _mount_inner_loop(ewf1, str(path), path.stem, on_log)
 
     if not result.success:
@@ -432,7 +472,10 @@ def _mount_aff(path: Path, on_log: LogCallback) -> MountResult:
         return MountResult(success=False, error="affuse did not expose any files")
 
     inner = inner_files[0]
-    on_log("info", f"AFF FUSE layer ready — inner file: {inner.name} (read-only; AFF FUSE is always RO)")
+    on_log(
+        "info",
+        f"AFF FUSE layer ready — inner file: {inner.name} (read-only; AFF FUSE is always RO)",
+    )
     result = _mount_inner_loop(inner, str(path), path.stem, on_log)
 
     if not result.success:
@@ -494,7 +537,8 @@ def _mount_nbd(path: Path, on_log: LogCallback, read_only: bool = True) -> Mount
     nbd_dev = _find_free_nbd()
     if not nbd_dev:
         return MountResult(
-            success=False, error="No free NBD device available (/dev/nbd0 through /dev/nbd15)"
+            success=False,
+            error="No free NBD device available (/dev/nbd0 through /dev/nbd15)",
         )
 
     on_log("info", f"Connecting {path.name} to {nbd_dev}")
@@ -505,7 +549,9 @@ def _mount_nbd(path: Path, on_log: LogCallback, read_only: bool = True) -> Mount
 
     r = _run(nbd_cmd, timeout=60)
     if r.returncode != 0:
-        return MountResult(success=False, error=r.stderr.strip() or "qemu-nbd connect failed")
+        return MountResult(
+            success=False, error=r.stderr.strip() or "qemu-nbd connect failed"
+        )
 
     # Allow the kernel time to detect and expose partition nodes.
     time.sleep(1)
@@ -544,9 +590,12 @@ def _mount_nbd(path: Path, on_log: LogCallback, read_only: bool = True) -> Mount
 
     primary = all_mps[0]
     record = MountRecord(
-        image_path=str(path), image_type=path.suffix.lstrip(".").lower(),
-        mount_point=primary, all_mount_points=all_mps,
-        nbd_device=nbd_dev, read_only=read_only,
+        image_path=str(path),
+        image_type=path.suffix.lstrip(".").lower(),
+        mount_point=primary,
+        all_mount_points=all_mps,
+        nbd_device=nbd_dev,
+        read_only=read_only,
     )
     _active_mounts[primary] = record
     return MountResult(success=True, mount_point=", ".join(all_mps))

@@ -2,8 +2,8 @@
 Quick run screen.
 
 Handles source + destination selection and then in-place tool execution for
-all three quick-mode tools (disk imaging, directory acquisition, file recovery)
-without writing any case or library records to the database.
+directory acquisition and file recovery without writing any case or library
+records to the database.
 
 The screen has two phases toggled by display flags:
   - Setup: source picker + destination inputs + Start button
@@ -20,7 +20,14 @@ from threading import Event
 from textual.app import ComposeResult
 from textual.screen import Screen
 from textual.widgets import (
-    Button, DataTable, DirectoryTree, Footer, Header, Input, Label, RichLog,
+    Button,
+    DataTable,
+    DirectoryTree,
+    Footer,
+    Header,
+    Input,
+    Label,
+    RichLog,
 )
 from textual.containers import Horizontal, Vertical
 
@@ -35,32 +42,33 @@ class _DirOnlyTree(DirectoryTree):
 
 
 _TOOL_TITLES = {
-    "disk": "Quick Tools — Disk Imaging",
     "directory": "Quick Tools — Directory Acquisition",
     "recovery": "Quick Tools — File Recovery",
 }
 
 _TOOL_EXTENSIONS = {
-    "disk": ".img",
     "directory": ".sqfs",
 }
 
 
-
 class QuickRunScreen(Screen):
-    """Source/dest setup followed by in-place tool execution for quick-mode operations."""
+    """Source/dest setup followed by in-place tool execution for directory acquisition and file recovery."""
 
     BINDINGS = [("escape", "action_go_back", "Back")]
 
     def __init__(self, tool_type: str, **kwargs) -> None:
         super().__init__(**kwargs)
-        self.tool_type = tool_type              # "disk" | "directory" | "recovery"
+        self.tool_type = tool_type  # "directory" | "recovery"
         self._selected_source: str | None = None
         self._selected_dest_dir: str | None = None
         self._cancel_event = Event()
-        self._recovery_source_mode = "file"     # "file" | "device" (recovery only)
-        self._recovery_tool = "photorec"        # "photorec" | "foremost" (recovery only)
-        self._recovery_output_dir: str | None = None  # set on completion for Browse Files
+        self._recovery_source_mode = "file"  # "file" | "device" (recovery only)
+        self._recovery_tool = (
+            "photorec"  # "photorec" | "foremost" | "extundelete" | "ntfsundelete"
+        )
+        self._recovery_output_dir: str | None = (
+            None  # set on completion for Browse Files
+        )
 
     # ── Compose ──────────────────────────────────────────────────────────────
 
@@ -74,34 +82,20 @@ class QuickRunScreen(Screen):
         title = _TOOL_TITLES[self.tool_type]
 
         if self.tool_type == "recovery":
-            # Recovery uses a horizontal split so the device table and file tree
-            # are not competing with the controls for vertical height.
             yield from self._compose_recovery_setup(title)
             return
 
-        if self.tool_type == "disk":
-            source_widgets = [
-                Label("Source Device", classes="section-label"),
-                Label(
-                    "Select the block device to image. Use a write-blocker where possible.",
-                    classes="meta",
-                ),
-                Label("", id="qt-dev-warning", classes="warning-msg"),
-                DataTable(id="qt-device-table", cursor_type="row"),
-                Button("Refresh Devices", id="btn-qt-refresh", classes="btn-secondary"),
-            ]
-        else:  # directory
-            source_widgets = [
-                Label("Source Directory", classes="section-label"),
-                Label(
-                    "Navigate the tree and highlight the directory to acquire.",
-                    classes="meta",
-                ),
-                Label("", id="qt-selected-source", classes="selected-path-label"),
-                _DirOnlyTree(str(real_home()), id="qt-source-tree"),
-            ]
+        # Directory acquisition
+        source_widgets = [
+            Label("Source Directory", classes="section-label"),
+            Label(
+                "Navigate the tree and highlight the directory to acquire.",
+                classes="meta",
+            ),
+            Label("", id="qt-selected-source", classes="selected-path-label"),
+            _DirOnlyTree(str(real_home()), id="qt-source-tree"),
+        ]
 
-        ext = _TOOL_EXTENSIONS[self.tool_type]
         dest_widgets = [
             Label("Destination", classes="section-label"),
             Horizontal(
@@ -110,8 +104,8 @@ class QuickRunScreen(Screen):
                 Label("No directory selected", id="qt-dest-dir-label", classes="meta"),
                 id="qt-dest-dir-row",
             ),
-            Label("Filename:", classes="field-label"),
-            Input(placeholder=f"output{ext}", id="qt-filename"),
+            Label("Filename (without extension)", classes="field-label"),
+            Input(placeholder="output", id="qt-filename"),
             Label("", id="qt-dest-preview", classes="preview-label"),
         ]
 
@@ -156,14 +150,20 @@ class QuickRunScreen(Screen):
                     DirectoryTree(str(real_home()), id="qt-source-tree"),
                     Label("", id="qt-rec-dev-warning", classes="warning-msg"),
                     DataTable(id="qt-rec-device-table", cursor_type="row"),
-                    Button("Refresh Devices", id="btn-qt-refresh-rec", classes="btn-secondary"),
+                    Button(
+                        "Refresh Devices",
+                        id="btn-qt-refresh-rec",
+                        classes="btn-secondary",
+                    ),
                     id="qt-rec-source-panel",
                 ),
                 # Right: tool selection, destination, and action controls
                 Vertical(
                     Label("Recovery Tool", classes="section-label"),
                     Horizontal(
-                        Button("photorec", id="btn-qt-tool-photorec", variant="primary"),
+                        Button(
+                            "photorec", id="btn-qt-tool-photorec", variant="primary"
+                        ),
                         Button("foremost", id="btn-qt-tool-foremost"),
                         id="qt-tool-row1",
                     ),
@@ -176,8 +176,14 @@ class QuickRunScreen(Screen):
                     Label("Output Directory", classes="section-label"),
                     Horizontal(
                         Button("Browse", id="btn-qt-browse-dest", classes="btn-inline"),
-                        Button("Create Dir", id="btn-qt-create-dir", classes="btn-inline"),
-                        Label("No directory selected", id="qt-dest-dir-label", classes="meta"),
+                        Button(
+                            "Create Dir", id="btn-qt-create-dir", classes="btn-inline"
+                        ),
+                        Label(
+                            "No directory selected",
+                            id="qt-dest-dir-label",
+                            classes="meta",
+                        ),
                         id="qt-dest-dir-row",
                     ),
                     Label("", classes="spacer"),
@@ -232,19 +238,14 @@ class QuickRunScreen(Screen):
         if self.tool_type != "recovery":
             self.query_one("#btn-qt-browse-files").display = False
 
-        if self.tool_type == "disk":
-            self._populate_disk_device_table()
-
-        elif self.tool_type == "recovery":
+        if self.tool_type == "recovery":
             # Start in file mode — hide device widgets
             self.query_one("#qt-rec-dev-warning").display = False
             self.query_one("#qt-rec-device-table").display = False
             self.query_one("#btn-qt-refresh-rec").display = False
             # Pre-populate the device table while it is hidden so it is ready
-            # when the user switches to block device mode. Populating after a
-            # display toggle can miss the first render pass in some Textual versions.
+            # when the user switches to block device mode.
             self._populate_rec_device_table()
-            # Set initial tool description
             self._switch_recovery_tool("photorec")
 
     # ── Recovery source toggle ────────────────────────────────────────────────
@@ -263,14 +264,18 @@ class QuickRunScreen(Screen):
         self.query_one("#qt-rec-device-table").display = not is_file
         self.query_one("#btn-qt-refresh-rec").display = not is_file
 
-        self.query_one("#btn-qt-src-file", Button).variant = "primary" if is_file else "default"
-        self.query_one("#btn-qt-src-device", Button).variant = "primary" if not is_file else "default"
+        self.query_one("#btn-qt-src-file", Button).variant = (
+            "primary" if is_file else "default"
+        )
+        self.query_one("#btn-qt-src-device", Button).variant = (
+            "primary" if not is_file else "default"
+        )
 
         if not is_file:
             self._populate_rec_device_table()
 
     def _switch_recovery_tool(self, tool: str) -> None:
-        """Toggle between photorec and foremost for the recovery tool."""
+        """Toggle between recovery tools and update the description label."""
         self._recovery_tool = tool
         descriptions = {
             "photorec": (
@@ -292,34 +297,11 @@ class QuickRunScreen(Screen):
         }
         self.query_one("#qt-tool-desc", Label).update(descriptions[tool])
         for t in ("photorec", "foremost", "extundelete", "ntfsundelete"):
-            self.query_one(f"#btn-qt-tool-{t}", Button).variant = "primary" if t == tool else "default"
+            self.query_one(f"#btn-qt-tool-{t}", Button).variant = (
+                "primary" if t == tool else "default"
+            )
 
     # ── Device table population ───────────────────────────────────────────────
-
-    def _populate_disk_device_table(self) -> None:
-        """Populate the block device table for disk imaging mode."""
-        from core.devices import list_block_devices
-
-        include_loop = os.environ.get("IMAGO_INCLUDE_LOOP", "0") == "1"
-        table = self.query_one("#qt-device-table", DataTable)
-        table.clear(columns=True)
-        table.add_columns("Device", "Size", "Type", "Model", "Serial", "FS", "Mounted")
-
-        devices = list_block_devices(include_loop=include_loop)
-        warning = self.query_one("#qt-dev-warning", Label)
-
-        if not devices:
-            warning.update("No block devices detected. May require elevated privileges.")
-            return
-
-        warning.update("")
-        for dev in devices:
-            table.add_row(
-                dev.path, dev.size_human, dev.device_type,
-                dev.model or "", dev.serial or "", dev.fstype or "",
-                "Yes" if dev.is_mounted else "No",
-                key=dev.path,
-            )
 
     def _populate_rec_device_table(self) -> None:
         """Populate the block device table for recovery source mode."""
@@ -334,28 +316,35 @@ class QuickRunScreen(Screen):
         warning = self.query_one("#qt-rec-dev-warning", Label)
 
         if not devices:
-            warning.update("No block devices detected. May require elevated privileges.")
+            warning.update(
+                "No block devices detected. May require elevated privileges."
+            )
             return
 
         warning.update("")
         for dev in devices:
             table.add_row(
-                dev.path, dev.size_human, dev.device_type,
-                dev.model or "", dev.serial or "", dev.fstype or "",
+                dev.path,
+                dev.size_human,
+                dev.device_type,
+                dev.model or "",
+                dev.serial or "",
+                dev.fstype or "",
                 "Yes" if dev.is_mounted else "No",
                 key=dev.path,
             )
 
     # ── Source events ─────────────────────────────────────────────────────────
 
+    def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
+        if event.row_key is not None:
+            self._selected_source = event.row_key.value
+
     def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
         self._selected_source = event.row_key.value
 
     def on_tree_node_highlighted(self, event: DirectoryTree.NodeHighlighted) -> None:
-        """Update selected source label as the cursor moves (directory and file modes)."""
-        if self.tool_type not in ("directory", "recovery"):
-            return
-        # In recovery device mode the tree is hidden — ignore tree events
+        """Update selected source label as the cursor moves."""
         if self.tool_type == "recovery" and self._recovery_source_mode == "device":
             return
         node = event.node
@@ -364,7 +353,9 @@ class QuickRunScreen(Screen):
             self._selected_source = path
             self.query_one("#qt-selected-source", Label).update(path)
 
-    def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
+    def on_directory_tree_file_selected(
+        self, event: DirectoryTree.FileSelected
+    ) -> None:
         """Confirm file selection for recovery file mode."""
         if self.tool_type != "recovery" or self._recovery_source_mode != "file":
             return
@@ -392,7 +383,8 @@ class QuickRunScreen(Screen):
         try:
             filename = self.query_one("#qt-filename", Input).value.strip()
             if filename and self._selected_dest_dir:
-                preview = str(Path(self._selected_dest_dir) / filename)
+                ext = _TOOL_EXTENSIONS[self.tool_type]
+                preview = str(Path(self._selected_dest_dir) / f"{filename}{ext}")
                 self.query_one("#qt-dest-preview", Label).update(f"Output: {preview}")
             else:
                 self.query_one("#qt-dest-preview", Label).update("")
@@ -415,8 +407,6 @@ class QuickRunScreen(Screen):
             self._switch_recovery_tool("extundelete")
         elif bid == "btn-qt-tool-ntfsundelete":
             self._switch_recovery_tool("ntfsundelete")
-        elif bid == "btn-qt-refresh":
-            self._populate_disk_device_table()
         elif bid == "btn-qt-refresh-rec":
             self._populate_rec_device_table()
         elif bid == "btn-qt-browse-dest":
@@ -476,6 +466,7 @@ class QuickRunScreen(Screen):
         if not self._recovery_output_dir:
             return
         from screens.recovery_browser import RecoveryBrowserScreen
+
         self.app.push_screen(
             RecoveryBrowserScreen(
                 output_dir=self._recovery_output_dir,
@@ -485,6 +476,7 @@ class QuickRunScreen(Screen):
 
     def _go_to_dashboard(self) -> None:
         from screens.dashboard import DashboardScreen
+
         while len(self.app.screen_stack) > 1 and not isinstance(
             self.app.screen, DashboardScreen
         ):
@@ -524,63 +516,17 @@ class QuickRunScreen(Screen):
                 return "Select a destination directory before starting."
             filename = self.query_one("#qt-filename", Input).value.strip()
             if not filename:
-                return "Enter a filename for the output file."
+                return "Enter a base filename for the output file."
 
         return None
 
     # ── Workers ───────────────────────────────────────────────────────────────
 
     def _run_tool(self) -> None:
-        if self.tool_type == "disk":
-            self._run_disk()
-        elif self.tool_type == "directory":
+        if self.tool_type == "directory":
             self._run_directory()
         else:
             self._run_recovery()
-
-    def _run_disk(self) -> None:
-        from core.imaging import run_disk_image, DiskProgress
-
-        filename = self.query_one("#qt-filename", Input).value.strip()
-        destination = str(Path(self._selected_dest_dir) / filename)
-
-        self.app.call_from_thread(
-            self.query_one("#qt-status", Label).update,
-            f"Running dc3dd: {self._selected_source} -> {destination}",
-        )
-
-        def on_progress(p: DiskProgress) -> None:
-            self.app.call_from_thread(
-                self.query_one("#qt-status", Label).update,
-                f"{p.percent}%  {p.speed}  elapsed: {p.elapsed_s:.0f}s",
-            )
-
-        def on_log(level: str, msg: str) -> None:
-            self.app.call_from_thread(self._append_log, msg)
-
-        result = run_disk_image(
-            source=self._selected_source,
-            destination=destination,
-            on_progress=on_progress,
-            on_log=on_log,
-            cancel_event=self._cancel_event,
-        )
-
-        def finish() -> None:
-            if result.cancelled:
-                self.query_one("#qt-status", Label).update("[dim]Cancelled.[/dim]")
-            elif result.success:
-                self.query_one("#qt-status", Label).update("[green]Disk image complete.[/green]")
-                self._set_results([
-                    ("MD5:", result.md5 or "N/A"),
-                    ("SHA-256:", result.sha256 or "N/A"),
-                    ("Bytes:", f"{result.bytes_copied:,}" if result.bytes_copied else "N/A"),
-                ])
-            else:
-                self.query_one("#qt-status", Label).update(f"[red]Failed:[/red] {result.error}")
-            self._on_run_complete()
-
-        self.app.call_from_thread(finish)
 
     def _run_directory(self) -> None:
         from core.directory import run_directory_acquisition, DirectoryProgress
@@ -614,22 +560,35 @@ class QuickRunScreen(Screen):
             if result.cancelled:
                 self.query_one("#qt-status", Label).update("[dim]Cancelled.[/dim]")
             elif result.success:
-                self.query_one("#qt-status", Label).update("[green]Directory acquisition complete.[/green]")
-                self._set_results([
-                    ("MD5:", result.image_md5 or "N/A"),
-                    ("SHA-256:", result.image_sha256 or "N/A"),
-                    ("Files:", str(result.file_count)),
-                ])
+                self.query_one("#qt-status", Label).update(
+                    "[green]Directory acquisition complete.[/green]"
+                )
+                self._set_results(
+                    [
+                        ("MD5:", result.image_md5 or "N/A"),
+                        ("SHA-256:", result.image_sha256 or "N/A"),
+                        ("Files:", str(result.file_count)),
+                    ]
+                )
             else:
-                self.query_one("#qt-status", Label).update(f"[red]Failed:[/red] {result.error}")
+                self.query_one("#qt-status", Label).update(
+                    f"[red]Failed:[/red] {result.error}"
+                )
             self._on_run_complete()
 
         self.app.call_from_thread(finish)
 
     def _run_recovery(self) -> None:
-        from core.recovery import run_photorec, run_foremost, run_extundelete, run_ntfsundelete
+        from core.recovery import (
+            run_photorec,
+            run_foremost,
+            run_extundelete,
+            run_ntfsundelete,
+        )
 
-        output_dir = str(Path(self._selected_dest_dir) / f"{self._recovery_tool}_recovery")
+        output_dir = str(
+            Path(self._selected_dest_dir) / f"{self._recovery_tool}_recovery"
+        )
         _run_fns = {
             "photorec": run_photorec,
             "foremost": run_foremost,
@@ -660,10 +619,12 @@ class QuickRunScreen(Screen):
                 self.query_one("#qt-status", Label).update(
                     f"[green]Recovery complete[/green] — {result.file_count} files recovered."
                 )
-                self._set_results([
-                    ("Files:", str(result.file_count)),
-                    ("Output:", result.output_directory or output_dir),
-                ])
+                self._set_results(
+                    [
+                        ("Files:", str(result.file_count)),
+                        ("Output:", result.output_directory or output_dir),
+                    ]
+                )
                 self._recovery_output_dir = result.output_directory or output_dir
                 self.query_one("#btn-qt-browse-files", Button).disabled = False
             else:

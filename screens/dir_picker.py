@@ -52,7 +52,10 @@ class DirectoryPickerModal(ModalScreen):
         fs_root = Path(self._start_path.anchor)
         yield Vertical(
             Label("Select Directory", id="picker-title"),
-            Label("Navigate with arrow keys. Enter expands. Press Select when done.", classes="meta"),
+            Label(
+                "Navigate with arrow keys. Enter expands. Press Select when done.",
+                classes="meta",
+            ),
             Label(str(self._start_path), id="picker-current"),
             DirectoryOnlyTree(str(fs_root), id="dir-tree"),
             Horizontal(
@@ -122,7 +125,9 @@ class CreateDirectoryModal(ModalScreen):
     def compose(self) -> ComposeResult:
         yield Vertical(
             Label("Create Directory", id="create-dir-title"),
-            Label(f"Parent: {self._parent_path}", id="create-dir-parent", classes="meta"),
+            Label(
+                f"Parent: {self._parent_path}", id="create-dir-parent", classes="meta"
+            ),
             Label("Directory name:", classes="field-label"),
             Input(placeholder="new_folder", id="create-dir-input"),
             Label("", id="create-dir-error", classes="error-msg"),
@@ -169,6 +174,7 @@ class CreateDirectoryModal(ModalScreen):
             return
 
         from core.prefs import fix_ownership
+
         fix_ownership(new_path)
 
         self.dismiss(str(new_path))

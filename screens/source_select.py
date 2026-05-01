@@ -9,13 +9,13 @@ in the screen so the user never has to type a path manually.
 import os
 
 from textual.app import ComposeResult
-
-_INCLUDE_LOOP = os.environ.get("IMAGO_INCLUDE_LOOP", "0") == "1"
 from textual.screen import Screen
 from textual.widgets import Button, DataTable, DirectoryTree, Footer, Header, Label
 from textual.containers import Horizontal, Vertical
 
 from core.devices import list_block_devices, BlockDevice
+
+_INCLUDE_LOOP = os.environ.get("IMAGO_INCLUDE_LOOP", "0") == "1"
 
 
 class DirectoryOnlyTree(DirectoryTree):
@@ -36,7 +36,7 @@ class SourceSelectScreen(Screen):
     def __init__(self, case_id: int, source_type: str, **kwargs) -> None:
         super().__init__(**kwargs)
         self.case_id = case_id
-        self.source_type = source_type   # "disk" or "directory"
+        self.source_type = source_type  # "disk" or "directory"
         self._devices: list[BlockDevice] = []
         self._selected_source: str | None = None
 
@@ -118,6 +118,10 @@ class SourceSelectScreen(Screen):
                 key=dev.path,
             )
 
+    def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
+        if event.row_key is not None:
+            self._selected_source = event.row_key.value
+
     def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
         self._selected_source = event.row_key.value
 
@@ -163,19 +167,33 @@ class SourceSelectScreen(Screen):
                 error_label.update("No directory selected.")
                 return
             if not os.access(source, os.R_OK):
-                error_label.update(f"Cannot read directory (permission denied): {source}")
+                error_label.update(
+                    f"Cannot read directory (permission denied): {source}"
+                )
                 return
 
             error_label.update("")
 
-        from screens.destination import DestinationScreen
-        self.app.push_screen(
-            DestinationScreen(
-                case_id=self.case_id,
-                source_type=self.source_type,
-                source_path=source,
+        if self.source_type == "disk":
+            from screens.destination import DestinationScreen
+
+            self.app.push_screen(
+                DestinationScreen(
+                    case_id=self.case_id,
+                    source_type="disk",
+                    source_path=source,
+                )
             )
-        )
+        else:
+            from screens.destination import DestinationScreen
+
+            self.app.push_screen(
+                DestinationScreen(
+                    case_id=self.case_id,
+                    source_type=self.source_type,
+                    source_path=source,
+                )
+            )
 
     def action_go_back(self) -> None:
         self.app.pop_screen()

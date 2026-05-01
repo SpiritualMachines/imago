@@ -32,7 +32,7 @@ class AcquisitionTypeScreen(Screen):
             Label("", classes="spacer"),
             Button("Disk / Block Device", id="btn-disk", variant="primary"),
             Label(
-                "Image a hard drive, SSD, USB drive, or other block device using dc3dd.",
+                "Image a hard drive, SSD, USB drive, or other block device.",
                 classes="btn-desc",
             ),
             Label("", classes="spacer"),
@@ -63,10 +63,16 @@ class AcquisitionTypeScreen(Screen):
             self.action_go_back()
 
     def _go_to_source(self, source_type: str) -> None:
-        from screens.source_select import SourceSelectScreen
-        self.app.push_screen(
-            SourceSelectScreen(case_id=self.case_id, source_type=source_type)
-        )
+        if source_type == "disk":
+            from screens.disk_imaging import DiskImagingScreen
+
+            self.app.push_screen(DiskImagingScreen(case_id=self.case_id))
+        else:
+            from screens.source_select import SourceSelectScreen
+
+            self.app.push_screen(
+                SourceSelectScreen(case_id=self.case_id, source_type=source_type)
+            )
 
     def action_go_back(self) -> None:
         self.app.pop_screen()

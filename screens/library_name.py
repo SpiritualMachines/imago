@@ -28,7 +28,9 @@ class LibraryNameModal(ModalScreen):
     def compose(self) -> ComposeResult:
         yield Vertical(
             Label("New Library", id="lib-modal-title"),
-            Label(f"Location: {self._parent_dir}", id="lib-modal-location", classes="meta"),
+            Label(
+                f"Location: {self._parent_dir}", id="lib-modal-location", classes="meta"
+            ),
             Label("Library Name", classes="field-label"),
             Input(placeholder="e.g. Case Files 2026", id="lib-name-input"),
             Label("", id="lib-error-msg", classes="error-msg"),

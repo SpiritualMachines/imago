@@ -93,7 +93,9 @@ def run_directory_acquisition(
         )
         write_manifest(manifest, manifest_path)
         result.file_count = len(manifest)
-        on_log("info", f"Manifest complete: {result.file_count} files -> {manifest_path}")
+        on_log(
+            "info", f"Manifest complete: {result.file_count} files -> {manifest_path}"
+        )
     except (OSError, PermissionError) as exc:
         result.error = f"Manifest failed: {exc}"
         on_log("error", result.error)
@@ -125,7 +127,9 @@ def run_directory_acquisition(
             bufsize=0,
         )
     except FileNotFoundError:
-        result.error = "mksquashfs not found. Install squashfs-tools to acquire directories."
+        result.error = (
+            "mksquashfs not found. Install squashfs-tools to acquire directories."
+        )
         on_log("error", result.error)
         return result
 
@@ -157,6 +161,7 @@ def run_directory_acquisition(
     on_log("info", "Acquisition complete.")
 
     from core.prefs import fix_ownership
+
     fix_ownership(dest_path)
     fix_ownership(manifest_path)
 
@@ -188,7 +193,9 @@ def _read_squashfs_output(
         if not char:
             # Flush any remaining buffer content when the stream closes
             if buffer.strip():
-                _handle_squashfs_line(buffer.strip(), on_progress, on_log, result, files_total)
+                _handle_squashfs_line(
+                    buffer.strip(), on_progress, on_log, result, files_total
+                )
             break
 
         if char in ("\r", "\n"):
@@ -215,10 +222,12 @@ def _handle_squashfs_line(
         processed = int(m.group(1))
         total = int(m.group(2))
         percent = int(m.group(3))
-        on_progress(DirectoryProgress(
-            files_processed=processed,
-            files_total=total,
-            percent=percent,
-        ))
+        on_progress(
+            DirectoryProgress(
+                files_processed=processed,
+                files_total=total,
+                percent=percent,
+            )
+        )
     else:
         on_log("info", line)

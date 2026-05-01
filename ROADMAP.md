@@ -39,11 +39,11 @@ Integrated recovery workflow for use alongside disk imaging during incident resp
 
 ## v0.3.0 — Image Format Support
 
-- [ ] Raw (dd/img) output — already available via dc3dd
-- [ ] Expert Witness Format (E01/EWF) output via `ewfacquire`
-- [ ] AFF4 output support
-- [ ] Split image support with configurable segment size
-- [ ] Image format conversion utility
+- [x] Raw (dd/img) output — already available via dc3dd
+- [x] Expert Witness Format (E01/EWF) output via `ewfacquire`
+- [x] AFF4 output support
+- [x] Split image support with configurable segment size
+- [x] Image format conversion utility
 
 ---
 

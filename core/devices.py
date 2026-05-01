@@ -21,7 +21,7 @@ class BlockDevice:
     path: str
     size_human: str
     size_bytes: int
-    device_type: str     # "disk", "part", "rom", etc.
+    device_type: str  # "disk", "part", "rom", etc.
     model: Optional[str]
     serial: Optional[str]
     vendor: Optional[str]
@@ -43,8 +43,11 @@ def list_block_devices(include_loop: bool = False) -> list[BlockDevice]:
     try:
         result = subprocess.run(
             [
-                "lsblk", "-J", "-b",
-                "-o", "NAME,SIZE,TYPE,MOUNTPOINT,VENDOR,MODEL,SERIAL,FSTYPE",
+                "lsblk",
+                "-J",
+                "-b",
+                "-o",
+                "NAME,SIZE,TYPE,MOUNTPOINT,VENDOR,MODEL,SERIAL,FSTYPE",
             ],
             capture_output=True,
             text=True,
@@ -98,7 +101,9 @@ def get_device_size_bytes(device_path: str) -> Optional[int]:
     return None
 
 
-def _flatten_device(entry: dict, out: list[BlockDevice], include_loop: bool = False) -> None:
+def _flatten_device(
+    entry: dict, out: list[BlockDevice], include_loop: bool = False
+) -> None:
     """Recursively flatten the nested lsblk device tree into a flat list."""
     name = entry.get("name", "")
     if name.startswith("loop") and not include_loop:
@@ -113,19 +118,21 @@ def _flatten_device(entry: dict, out: list[BlockDevice], include_loop: bool = Fa
     if isinstance(mountpoint, list):
         mountpoint = mountpoint[0] if mountpoint else None
 
-    out.append(BlockDevice(
-        name=name,
-        path=f"/dev/{name}",
-        size_human=_format_bytes(size_bytes),
-        size_bytes=size_bytes,
-        device_type=entry.get("type", ""),
-        model=(entry.get("model") or "").strip() or None,
-        serial=(entry.get("serial") or "").strip() or None,
-        vendor=(entry.get("vendor") or "").strip() or None,
-        fstype=entry.get("fstype") or None,
-        mountpoint=mountpoint,
-        is_mounted=bool(mountpoint),
-    ))
+    out.append(
+        BlockDevice(
+            name=name,
+            path=f"/dev/{name}",
+            size_human=_format_bytes(size_bytes),
+            size_bytes=size_bytes,
+            device_type=entry.get("type", ""),
+            model=(entry.get("model") or "").strip() or None,
+            serial=(entry.get("serial") or "").strip() or None,
+            vendor=(entry.get("vendor") or "").strip() or None,
+            fstype=entry.get("fstype") or None,
+            mountpoint=mountpoint,
+            is_mounted=bool(mountpoint),
+        )
+    )
 
     for child in entry.get("children", []):
         _flatten_device(child, out, include_loop=include_loop)

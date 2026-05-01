@@ -4,6 +4,18 @@ All notable changes to Imago are documented here. Minor tweaks and patch-level f
 
 ---
 
+## [0.3.0] — 2026-04-30
+
+### Added
+
+- **Expert Witness Format (E01) imaging** — disk acquisitions now offer a choice between raw image (dc3dd) and E01 format (ewfacquire). E01 embeds MD5 and SHA-256 hashes inside the container and is natively supported by EnCase, FTK, Autopsy, and Magnet AXIOM.
+- **Advanced Forensic Format (AFF4) imaging** — disk acquisitions now support AFF4 format via aff4imager (c-aff4). AFF4 is an open forensic format with embedded metadata and hash verification.
+- **Unified disk imaging screen** — disk imaging in both New Acquisition (case-linked) and Quick Tools now uses a single shared screen. Format selection (Raw / EWF / AFF4) is presented as radio buttons on the main configuration screen, eliminating the intermediate format selection step. Case mode adds an Evidence Label field and writes results to the database; Quick Tools mode shows results inline.
+- **Split image support** — disk imaging (Raw and EWF formats) now supports configurable segment sizes. A checkbox on the imaging configuration screen enables splitting; the segment size is entered as a simple value such as 2G or 500M. dc3dd produces numbered segment files; ewfacquire produces .E01/.E02/... segments automatically. Not applicable to AFF4 (single container).
+- **Format conversion** — a new Format Conversion tool in Quick Tools converts between Raw, EWF (.E01), and AFF4 image formats without requiring a case. Supported conversions: Raw to EWF (ewfacquire), Raw to AFF4 (aff4imager), EWF to Raw (ewfexport), AFF4 to Raw (aff4imager). Source format is auto-detected from the file extension.
+
+---
+
 ## [0.2.0] — 2026-04-29
 
 ### Added

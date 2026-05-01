@@ -90,7 +90,9 @@ class RecoveryVerifyScreen(Screen):
         with get_session() as session:
             rec = session.get(Recovery, self.recovery_id)
             if not rec:
-                self.app.call_from_thread(self._set_status, "Recovery record not found.")
+                self.app.call_from_thread(
+                    self._set_status, "Recovery record not found."
+                )
                 return
             tool = rec.tool
             output_dir = rec.output_directory

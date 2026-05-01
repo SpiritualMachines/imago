@@ -10,18 +10,38 @@ The evidence label subfolder updates live as the user types. If the user
 navigates the directory tree, auto mode disengages and the tree selection
 takes over. The destination directory is created at acquisition start if it
 does not already exist.
+
+For disk acquisitions the image format (raw/EWF/AFF4) is selected via radio
+buttons on this screen so the workflow has a single configuration step.
 """
 
 from pathlib import Path
 
 from textual.app import ComposeResult
 from textual.screen import Screen
-from textual.widgets import Button, DirectoryTree, Footer, Header, Input, Label
+from textual.widgets import (
+    Button,
+    DirectoryTree,
+    Footer,
+    Header,
+    Input,
+    Label,
+    RadioButton,
+    RadioSet,
+)
 from textual.containers import Horizontal, Vertical
 
 from core.database import get_session, get_current_library
 from core.models import Case, Evidence
 from core.prefs import real_home
+
+
+_FORMAT_EXTENSIONS = {
+    "disk": ".img",
+    "disk_ewf": ".E01",
+    "disk_aff4": ".aff4",
+    "directory": ".sqfs",
+}
 
 
 class DirectoryOnlyTree(DirectoryTree):
@@ -36,10 +56,12 @@ class DestinationScreen(Screen):
 
     BINDINGS = [("escape", "go_back", "Back")]
 
-    def __init__(self, case_id: int, source_type: str, source_path: str, **kwargs) -> None:
+    def __init__(
+        self, case_id: int, source_type: str, source_path: str, **kwargs
+    ) -> None:
         super().__init__(**kwargs)
         self.case_id = case_id
-        self.source_type = source_type
+        self.source_type = source_type  # "disk" or "directory"
         self.source_path = source_path
 
         # Compute the default base directory: <library>/<case_number>.
@@ -52,7 +74,9 @@ class DestinationScreen(Screen):
         else:
             self._default_base = None
 
-        self._selected_dir: str = str(self._default_base) if self._default_base else str(real_home())
+        self._selected_dir: str = (
+            str(self._default_base) if self._default_base else str(real_home())
+        )
 
         # When True the output directory tracks the evidence label automatically.
         # Flips to False the moment the user moves the directory tree cursor.
@@ -76,35 +100,61 @@ class DestinationScreen(Screen):
         return name.replace("/", "-").replace("\\", "-").lstrip(".")
 
     def compose(self) -> ComposeResult:
+        form_widgets = [
+            Label("Configure Acquisition", id="dest-title"),
+            Label(f"Source: {self.source_path}", classes="meta"),
+            Label("", classes="spacer"),
+            Label("Evidence Label", classes="field-label"),
+            Input(placeholder="e.g. Suspect USB Drive", id="evidence-label"),
+            Label("Filename (without extension)", classes="field-label"),
+            Input(placeholder="evidence_001", id="filename-base"),
+        ]
+
+        if self.source_type == "disk":
+            form_widgets += [
+                Label("Image Format", classes="field-label"),
+                RadioSet(
+                    RadioButton("Raw Image (.img) — dc3dd", value=True),
+                    RadioButton("Expert Witness Format (.E01) — ewfacquire"),
+                    RadioButton("Advanced Forensic Format (.aff4) — aff4imager"),
+                    id="format-radio",
+                ),
+            ]
+
+        form_widgets += [
+            Label("", id="preview-label", classes="preview-label"),
+            Label("", id="dest-error", classes="error-msg"),
+            Label(
+                "Ensure output is on a separate drive from the source.",
+                classes="warning-msg",
+            ),
+            Label("", classes="spacer"),
+            Horizontal(
+                Button("Start Acquisition", variant="primary", id="btn-start"),
+                Button("Back", id="btn-back"),
+                id="dest-buttons",
+            ),
+        ]
+
         yield Header()
         yield Horizontal(
             Vertical(
                 Label("Output Directory", id="dest-tree-title"),
-                Label(self._selected_dir, id="dest-selected-path", classes="selected-path-label"),
+                Label(
+                    self._selected_dir,
+                    id="dest-selected-path",
+                    classes="selected-path-label",
+                ),
                 DirectoryOnlyTree("/", id="dest-dir-tree"),
-                Button("Create Directory", id="btn-dest-create-dir", classes="btn-secondary"),
+                Button(
+                    "Create Directory",
+                    id="btn-dest-create-dir",
+                    classes="btn-secondary",
+                ),
                 id="dest-tree-panel",
             ),
             Vertical(
-                Label("Configure Acquisition", id="dest-title"),
-                Label(f"Source: {self.source_path}", classes="meta"),
-                Label("", classes="spacer"),
-                Label("Evidence Label", classes="field-label"),
-                Input(placeholder="e.g. Suspect USB Drive", id="evidence-label"),
-                Label("Filename (without extension)", classes="field-label"),
-                Input(placeholder="evidence_001", id="filename-base"),
-                Label("", id="preview-label", classes="preview-label"),
-                Label("", id="dest-error", classes="error-msg"),
-                Label(
-                    "Ensure output is on a separate drive from the source.",
-                    classes="warning-msg",
-                ),
-                Label("", classes="spacer"),
-                Horizontal(
-                    Button("Start Acquisition", variant="primary", id="btn-start"),
-                    Button("Back", id="btn-back"),
-                    id="dest-buttons",
-                ),
+                *form_widgets,
                 id="dest-form-panel",
             ),
             id="dest-layout",
@@ -146,6 +196,9 @@ class DestinationScreen(Screen):
         self._sync_auto_dir()
         self._update_preview()
 
+    def on_radio_set_changed(self, _event: RadioSet.Changed) -> None:
+        self._update_preview()
+
     def _sync_auto_dir(self) -> None:
         """Derive the output directory from library/case/label while in auto mode."""
         if not self._auto_mode or self._default_base is None:
@@ -157,9 +210,19 @@ class DestinationScreen(Screen):
             self._selected_dir = str(self._default_base)
         self.query_one("#dest-selected-path", Label).update(self._selected_dir)
 
+    def _get_actual_source_type(self) -> str:
+        """Return the effective source type, incorporating the format radio selection for disk."""
+        if self.source_type != "disk":
+            return self.source_type
+        try:
+            idx = self.query_one("#format-radio", RadioSet).pressed_index
+            return ("disk", "disk_ewf", "disk_aff4")[idx]
+        except Exception:
+            return "disk"
+
     def _update_preview(self) -> None:
         filename = self.query_one("#filename-base", Input).value.strip()
-        extension = ".img" if self.source_type == "disk" else ".sqfs"
+        extension = _FORMAT_EXTENSIONS.get(self._get_actual_source_type(), ".img")
         preview = self.query_one("#preview-label", Label)
         if filename:
             preview.update(f"Output file: {filename}{extension}")
@@ -204,7 +267,8 @@ class DestinationScreen(Screen):
             error.update("Filename is required.")
             return
 
-        extension = ".img" if self.source_type == "disk" else ".sqfs"
+        actual_type = self._get_actual_source_type()
+        extension = _FORMAT_EXTENSIONS.get(actual_type, ".img")
         dest_dir = Path(self._selected_dir)
         full_path = str(dest_dir / f"{filename}{extension}")
 
@@ -226,7 +290,7 @@ class DestinationScreen(Screen):
                 case_id=self.case_id,
                 label=label,
                 source_path=self.source_path,
-                source_type=self.source_type,
+                source_type=actual_type,
                 destination_path=full_path,
                 status="pending",
             )
@@ -236,12 +300,13 @@ class DestinationScreen(Screen):
             evidence_id = evidence.id
 
         from screens.acquire import AcquireScreen
+
         self.app.push_screen(
             AcquireScreen(
                 evidence_id=evidence_id,
                 source_path=self.source_path,
                 dest_path=full_path,
-                source_type=self.source_type,
+                source_type=actual_type,
             )
         )
 

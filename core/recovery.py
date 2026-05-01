@@ -59,7 +59,9 @@ def check_foremost_available() -> bool:
 def check_extundelete_available() -> bool:
     """Return True if extundelete is available on the system PATH."""
     try:
-        result = subprocess.run(["which", "extundelete"], capture_output=True, timeout=5)
+        result = subprocess.run(
+            ["which", "extundelete"], capture_output=True, timeout=5
+        )
         return result.returncode == 0
     except (FileNotFoundError, subprocess.TimeoutExpired):
         return False
@@ -68,7 +70,9 @@ def check_extundelete_available() -> bool:
 def check_ntfsundelete_available() -> bool:
     """Return True if ntfsundelete is available on the system PATH."""
     try:
-        result = subprocess.run(["which", "ntfsundelete"], capture_output=True, timeout=5)
+        result = subprocess.run(
+            ["which", "ntfsundelete"], capture_output=True, timeout=5
+        )
         return result.returncode == 0
     except (FileNotFoundError, subprocess.TimeoutExpired):
         return False
@@ -304,8 +308,10 @@ def run_photorec(
     # photorec requires a trailing slash on the output directory path
     cmd = [
         "photorec",
-        "/d", str(out_path) + "/",
-        "/cmd", image_path,
+        "/d",
+        str(out_path) + "/",
+        "/cmd",
+        image_path,
         "search",
     ]
 
@@ -358,6 +364,7 @@ def run_photorec(
     on_log("info", f"Recovery complete — {result.file_count} files recovered.")
 
     from core.prefs import fix_ownership
+
     fix_ownership(out_path)
 
     return result
@@ -430,6 +437,7 @@ def run_foremost(
     on_log("info", f"Recovery complete — {result.file_count} files recovered.")
 
     from core.prefs import fix_ownership
+
     fix_ownership(out_path)
 
     return result
@@ -459,7 +467,9 @@ def run_extundelete(
     # relative to cwd, so we set cwd to the desired output directory.
     cmd = ["extundelete", "--restore-all", image_path]
     on_log("info", f"Command: {' '.join(cmd)}")
-    on_log("info", f"Output directory: {out_path} (recovered files in RECOVERED_FILES/)")
+    on_log(
+        "info", f"Output directory: {out_path} (recovered files in RECOVERED_FILES/)"
+    )
 
     try:
         proc = subprocess.Popen(
@@ -515,6 +525,7 @@ def run_extundelete(
     on_log("info", f"Recovery complete — {result.file_count} files recovered.")
 
     from core.prefs import fix_ownership
+
     fix_ownership(out_path)
 
     return result
@@ -541,11 +552,15 @@ def run_ntfsundelete(
     out_path.mkdir(parents=True, exist_ok=True)
 
     cmd = [
-        "ntfsundelete", image_path,
-        "-u",           # undelete mode
-        "-m", "*",      # match all filenames
-        "-p", "0",      # recover at any recoverability percentage
-        "-d", str(out_path),
+        "ntfsundelete",
+        image_path,
+        "-u",  # undelete mode
+        "-m",
+        "*",  # match all filenames
+        "-p",
+        "0",  # recover at any recoverability percentage
+        "-d",
+        str(out_path),
     ]
     on_log("info", f"Command: {' '.join(cmd)}")
     on_log("info", f"Output directory: {out_path}")
@@ -592,6 +607,7 @@ def run_ntfsundelete(
     on_log("info", f"Recovery complete — {result.file_count} files recovered.")
 
     from core.prefs import fix_ownership
+
     fix_ownership(out_path)
 
     return result

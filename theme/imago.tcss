@@ -596,11 +596,99 @@ QuickToolsScreen {
     padding-bottom: 0;
 }
 
+/* ─── Disk Imaging Screen ───────────────────────────────────── */
+
+#di-setup-panel {
+    padding: 1 2;
+    height: 1fr;
+    overflow-y: auto;
+}
+
+#di-heading {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+#di-device-table {
+    height: 8;
+    min-height: 6;
+    border: solid #30363d;
+    background: #0d1117;
+    margin-bottom: 1;
+}
+
+#di-format-radio {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#di-split-enable {
+    margin-bottom: 0;
+}
+
+#di-split-size {
+    width: 34;
+    margin-top: 0;
+    margin-bottom: 1;
+}
+
+#di-dest-dir-row {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#di-dest-dir-label {
+    padding-left: 1;
+    width: 1fr;
+}
+
+#di-preview {
+    color: #8b949e;
+    padding: 0 0 1 0;
+}
+
+#di-setup-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+#di-run-panel {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#di-run-status {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#di-stats-row {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#di-log {
+    height: 1fr;
+    border: solid #30363d;
+    background: #010409;
+    margin-bottom: 1;
+}
+
+#di-run-buttons {
+    height: auto;
+}
+
+#di-run-buttons Button {
+    margin: 0 1 0 0;
+}
+
 /* ─── Quick Run Screen ──────────────────────────────────────── */
 
 #qt-setup-panel {
     padding: 1 2;
     height: 1fr;
+    overflow-y: auto;
 }
 
 #qt-setup-heading {
@@ -656,7 +744,6 @@ QuickToolsScreen {
     margin-top: 1;
 }
 
-#qt-device-table,
 #qt-rec-device-table {
     height: 1fr;
     border: solid #30363d;
@@ -665,7 +752,8 @@ QuickToolsScreen {
 }
 
 #qt-source-tree {
-    height: 1fr;
+    height: 14;
+    min-height: 8;
     background: #010409;
     border: solid #30363d;
     margin-bottom: 1;
@@ -769,6 +857,87 @@ QuickToolsScreen {
 
 #mount-action-row {
     height: auto;
+}
+
+/* ─── Format Conversion Screen ─────────────────────────────── */
+
+#fc-setup-panel {
+    padding: 1 2;
+    height: 1fr;
+    overflow-y: auto;
+}
+
+#fc-heading {
+    color: #58a6ff;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+#fc-source-tree {
+    height: 14;
+    min-height: 8;
+    background: #010409;
+    border: solid #30363d;
+    margin-bottom: 1;
+}
+
+#fc-source-tree:focus {
+    border: solid #58a6ff;
+}
+
+#fc-target-row {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#fc-target-row Button {
+    min-width: 14;
+    margin: 0 1 0 0;
+}
+
+#fc-dest-dir-row {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#fc-dest-dir-label {
+    padding-left: 1;
+    width: 1fr;
+}
+
+#fc-setup-buttons {
+    height: auto;
+    margin-top: 1;
+}
+
+#fc-run-panel {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#fc-run-status {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#fc-stats-row {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#fc-log {
+    height: 1fr;
+    border: solid #30363d;
+    background: #010409;
+    margin-bottom: 1;
+}
+
+#fc-run-buttons {
+    height: auto;
+}
+
+#fc-run-buttons Button {
+    margin: 0 1 0 0;
 }
 
 /* ─── Recovery Browser Screen ──────────────────────────────── */

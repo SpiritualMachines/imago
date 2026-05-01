@@ -97,12 +97,16 @@ class RecoveryBrowserScreen(Screen):
             with get_session() as session:
                 rec = session.get(Recovery, self._recovery_id)
                 if not rec:
-                    self.app.call_from_thread(self._set_status, "Recovery record not found.")
+                    self.app.call_from_thread(
+                        self._set_status, "Recovery record not found."
+                    )
                     return
                 tool = rec.tool
                 output_dir = rec.output_directory
                 hashed_rows = session.exec(
-                    select(RecoveredFile).where(RecoveredFile.recovery_id == self._recovery_id)
+                    select(RecoveredFile).where(
+                        RecoveredFile.recovery_id == self._recovery_id
+                    )
                 ).all()
                 hash_map = {rf.file_path: rf.md5_hash or "" for rf in hashed_rows}
         else:
@@ -126,7 +130,9 @@ class RecoveryBrowserScreen(Screen):
         files = enumerate_recovered_files(output_dir, tool)
 
         if not files:
-            self.app.call_from_thread(self._set_status, "No recovered files found in output directory.")
+            self.app.call_from_thread(
+                self._set_status, "No recovered files found in output directory."
+            )
             return
 
         rows = []

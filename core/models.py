@@ -34,11 +34,13 @@ class Evidence(SQLModel, table=True):
     case_id: int = Field(foreign_key="case.id")
     label: str
     source_path: str
-    source_type: str                         # "disk" or "directory"
+    source_type: str  # "disk" or "directory"
     destination_path: str
     started_at: Optional[datetime] = None
     completed_at: Optional[datetime] = None
-    status: str = Field(default="pending")   # pending | running | complete | failed | cancelled
+    status: str = Field(
+        default="pending"
+    )  # pending | running | complete | failed | cancelled
     bytes_total: Optional[int] = None
     bytes_copied: Optional[int] = None
     md5_hash: Optional[str] = None
@@ -56,7 +58,7 @@ class AcquisitionLog(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     evidence_id: int = Field(foreign_key="evidence.id")
     timestamp: datetime = Field(default_factory=datetime.utcnow)
-    level: str    # "info" | "warn" | "error"
+    level: str  # "info" | "warn" | "error"
     message: str
 
 
@@ -70,10 +72,14 @@ class Recovery(SQLModel, table=True):
 
     id: Optional[int] = Field(default=None, primary_key=True)
     evidence_id: int = Field(foreign_key="evidence.id")
-    tool: str = Field(default="photorec")     # "photorec" | "foremost" | "extundelete" | "ntfsundelete"
+    tool: str = Field(
+        default="photorec"
+    )  # "photorec" | "foremost" | "extundelete" | "ntfsundelete"
     started_at: Optional[datetime] = None
     completed_at: Optional[datetime] = None
-    status: str = Field(default="pending")    # pending | running | complete | failed | cancelled
+    status: str = Field(
+        default="pending"
+    )  # pending | running | complete | failed | cancelled
     output_directory: str
     file_count: Optional[int] = None
     error_message: Optional[str] = None

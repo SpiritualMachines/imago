@@ -1,4 +1,4 @@
-# Imago v0.2.0 — Digital Forensic Imager
+# Imago v0.3.0 — Digital Forensic Imager
 
 A simple, user-friendly terminal UI for forensically sound disk and directory imaging. Imago wraps industry-standard tools in an accessible interface suitable for investigators, analysts, and first responders who need verifiable, chain-of-custody-ready acquisitions without memorising command-line syntax.
 

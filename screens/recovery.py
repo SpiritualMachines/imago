@@ -161,12 +161,19 @@ class RecoveryScreen(Screen):
         from pathlib import Path
         from core.database import get_session
         from core.models import Evidence, Recovery
-        from core.recovery import run_photorec, run_foremost, run_extundelete, run_ntfsundelete
+        from core.recovery import (
+            run_photorec,
+            run_foremost,
+            run_extundelete,
+            run_ntfsundelete,
+        )
 
         with get_session() as session:
             ev = session.get(Evidence, self.evidence_id)
             if not ev:
-                self.app.call_from_thread(self._set_status, "Evidence record not found.")
+                self.app.call_from_thread(
+                    self._set_status, "Evidence record not found."
+                )
                 return
             image_path = ev.destination_path
             image_dir = Path(image_path).parent
@@ -229,6 +236,7 @@ class RecoveryScreen(Screen):
         # results appear in the generated report for this evidence item.
         with get_session() as session:
             from core.models import AcquisitionLog
+
             if result.cancelled:
                 log_msg = (
                     f"Recovery ({self._tool}) cancelled — "
@@ -281,6 +289,7 @@ class RecoveryScreen(Screen):
 
     def _go_to_dashboard(self) -> None:
         from screens.dashboard import DashboardScreen
+
         while len(self.app.screen_stack) > 1 and not isinstance(
             self.app.screen, DashboardScreen
         ):

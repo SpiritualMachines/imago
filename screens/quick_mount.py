@@ -12,10 +12,23 @@ AFF (.aff), VMDK, VHD/VHDX, QCOW2.
 
 from textual.app import ComposeResult
 from textual.screen import Screen
-from textual.widgets import Button, DataTable, DirectoryTree, Footer, Header, Label, RichLog
+from textual.widgets import (
+    Button,
+    DataTable,
+    DirectoryTree,
+    Footer,
+    Header,
+    Label,
+    RichLog,
+)
 from textual.containers import Horizontal, Vertical
 
-from core.mounter import detect_image_type, list_active_mounts, mount_image, unmount_image
+from core.mounter import (
+    detect_image_type,
+    list_active_mounts,
+    mount_image,
+    unmount_image,
+)
 from core.prefs import real_home
 
 
@@ -41,11 +54,25 @@ class QuickMountScreen(Screen):
             ),
             Vertical(
                 Label("Mount / Unmount Image", id="mount-heading"),
-                Label("No file selected", id="mount-selected", classes="selected-path-label"),
+                Label(
+                    "No file selected",
+                    id="mount-selected",
+                    classes="selected-path-label",
+                ),
                 Label("", id="mount-type", classes="meta"),
                 Horizontal(
-                    Button("Mount Read-Only", variant="primary", id="btn-mount-ro", disabled=True),
-                    Button("Mount Read-Write", variant="warning", id="btn-mount-rw", disabled=True),
+                    Button(
+                        "Mount Read-Only",
+                        variant="primary",
+                        id="btn-mount-ro",
+                        disabled=True,
+                    ),
+                    Button(
+                        "Mount Read-Write",
+                        variant="warning",
+                        id="btn-mount-rw",
+                        disabled=True,
+                    ),
                     id="mount-btn-row",
                 ),
                 Label(
@@ -85,11 +112,14 @@ class QuickMountScreen(Screen):
             return
         self._set_selected_image(str(path))
 
-    def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
+    def on_directory_tree_file_selected(
+        self, event: DirectoryTree.FileSelected
+    ) -> None:
         self._set_selected_image(str(event.path))
 
     def _set_selected_image(self, path: str) -> None:
         from pathlib import Path as _Path
+
         self._selected_image = path
         self.query_one("#mount-selected", Label).update(path)
         info = detect_image_type(_Path(path))
@@ -104,6 +134,11 @@ class QuickMountScreen(Screen):
         self.query_one("#btn-mount-rw", Button).disabled = False
 
     # ── Table events ──────────────────────────────────────────────────────────
+
+    def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
+        if event.row_key is not None:
+            self._selected_mount_point = event.row_key.value
+            self.query_one("#btn-unmount", Button).disabled = False
 
     def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
         self._selected_mount_point = event.row_key.value
@@ -174,7 +209,9 @@ class QuickMountScreen(Screen):
 
         def finish() -> None:
             self.query_one("#mount-status", Label).update(
-                "Unmounted successfully." if success else "Unmount failed — see log for details."
+                "Unmounted successfully."
+                if success
+                else "Unmount failed — see log for details."
             )
             self._selected_mount_point = None
             self._refresh_table()
@@ -192,13 +229,16 @@ class QuickMountScreen(Screen):
 
     def _refresh_table(self) -> None:
         from pathlib import Path as _Path
+
         table = self.query_one("#mount-table", DataTable)
         table.clear()
         for record in list_active_mounts():
             image_name = _Path(record.image_path).name
             mode = "RO" if record.read_only else "RW"
             mps = ", ".join(record.all_mount_points)
-            table.add_row(image_name, record.image_type, mode, mps, key=record.mount_point)
+            table.add_row(
+                image_name, record.image_type, mode, mps, key=record.mount_point
+            )
 
     def action_go_back(self) -> None:
         self.app.pop_screen()

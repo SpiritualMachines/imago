@@ -100,13 +100,13 @@ class CompleteScreen(Screen):
                 f"{case.case_number}" if case else "Unknown"
             )
             self.query_one("#lbl-ev-source", Label).update(evidence.source_path or "")
-            self.query_one("#lbl-ev-dest", Label).update(evidence.destination_path or "")
+            self.query_one("#lbl-ev-dest", Label).update(
+                evidence.destination_path or ""
+            )
 
             started = evidence.started_at
             completed = evidence.completed_at
-            self.query_one("#lbl-ev-started", Label).update(
-                _fmt_dt(started)
-            )
+            self.query_one("#lbl-ev-started", Label).update(_fmt_dt(started))
             self.query_one("#lbl-ev-duration", Label).update(
                 _duration(started, completed)
             )
@@ -160,7 +160,10 @@ class CompleteScreen(Screen):
 
     def _go_to_dashboard(self) -> None:
         from screens.dashboard import DashboardScreen
-        while len(self.app.screen_stack) > 1 and not isinstance(self.app.screen, DashboardScreen):
+
+        while len(self.app.screen_stack) > 1 and not isinstance(
+            self.app.screen, DashboardScreen
+        ):
             self.app.pop_screen()
 
 

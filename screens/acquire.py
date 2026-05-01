@@ -82,8 +82,10 @@ class AcquireScreen(Screen):
 
     def _mark_started(self) -> None:
         from core.database import get_session
+
         with get_session() as session:
             from core.models import Evidence
+
             evidence = session.get(Evidence, self.evidence_id)
             if evidence:
                 evidence.status = "running"
@@ -93,13 +95,18 @@ class AcquireScreen(Screen):
 
     def _run_acquisition(self) -> None:
         """Dispatch to the appropriate acquisition backend from the worker thread."""
-        if self.source_type == "disk":
+        if self.source_type in ("disk", "disk_ewf", "disk_aff4"):
             self._run_disk_acquisition()
         else:
             self._run_directory_acquisition()
 
     def _run_disk_acquisition(self) -> None:
-        from core.imaging import run_disk_image, DiskProgress
+        from core.imaging import (
+            run_disk_image,
+            run_disk_image_ewf,
+            run_disk_image_aff4,
+            DiskProgress,
+        )
 
         def on_progress(p: DiskProgress) -> None:
             self.app.call_from_thread(self._update_disk_progress, p)
@@ -108,21 +115,45 @@ class AcquireScreen(Screen):
             self._persist_log(level, msg)
             self.app.call_from_thread(self._append_log, level, msg)
 
-        result = run_disk_image(
-            source=self.source_path,
-            destination=self.dest_path,
-            on_progress=on_progress,
-            on_log=on_log,
-            cancel_event=self._cancel_event,
+        # Determine which imaging function to use
+        # We'll need to get this information from the acquisition settings
+        # For now, we'll default to dc3dd since it's the primary method
+        if self.source_type == "disk_ewf":
+            result = run_disk_image_ewf(
+                source=self.source_path,
+                destination=self.dest_path,
+                on_progress=on_progress,
+                on_log=on_log,
+                cancel_event=self._cancel_event,
+            )
+        elif self.source_type == "disk_aff4":
+            result = run_disk_image_aff4(
+                source=self.source_path,
+                destination=self.dest_path,
+                on_progress=on_progress,
+                on_log=on_log,
+                cancel_event=self._cancel_event,
+            )
+        else:
+            # Default to regular dc3dd imaging
+            result = run_disk_image(
+                source=self.source_path,
+                destination=self.dest_path,
+                on_progress=on_progress,
+                on_log=on_log,
+                cancel_event=self._cancel_event,
+            )
+        self.app.call_from_thread(
+            self._acquisition_done,
+            {
+                "success": result.success,
+                "cancelled": result.cancelled,
+                "md5": result.md5,
+                "sha256": result.sha256,
+                "bytes_copied": result.bytes_copied,
+                "error": result.error,
+            },
         )
-        self.app.call_from_thread(self._acquisition_done, {
-            "success": result.success,
-            "cancelled": result.cancelled,
-            "md5": result.md5,
-            "sha256": result.sha256,
-            "bytes_copied": result.bytes_copied,
-            "error": result.error,
-        })
 
     def _run_directory_acquisition(self) -> None:
         from core.directory import run_directory_acquisition, DirectoryProgress
@@ -141,14 +172,17 @@ class AcquireScreen(Screen):
             on_log=on_log,
             cancel_event=self._cancel_event,
         )
-        self.app.call_from_thread(self._acquisition_done, {
-            "success": result.success,
-            "cancelled": result.cancelled,
-            "md5": result.image_md5,
-            "sha256": result.image_sha256,
-            "bytes_copied": None,
-            "error": result.error,
-        })
+        self.app.call_from_thread(
+            self._acquisition_done,
+            {
+                "success": result.success,
+                "cancelled": result.cancelled,
+                "md5": result.image_md5,
+                "sha256": result.image_sha256,
+                "bytes_copied": None,
+                "error": result.error,
+            },
+        )
 
     def _persist_log(self, level: str, msg: str) -> None:
         """Write a log entry to the database from the worker thread.
@@ -160,13 +194,16 @@ class AcquireScreen(Screen):
         """
         from core.database import get_session
         from core.models import AcquisitionLog
+
         try:
             with get_session() as session:
-                session.add(AcquisitionLog(
-                    evidence_id=self.evidence_id,
-                    level=level,
-                    message=msg,
-                ))
+                session.add(
+                    AcquisitionLog(
+                        evidence_id=self.evidence_id,
+                        level=level,
+                        message=msg,
+                    )
+                )
                 session.commit()
         except Exception:
             pass
@@ -182,7 +219,9 @@ class AcquireScreen(Screen):
     def _update_dir_progress(self, p) -> None:
         bar = self.query_one("#progress", ProgressBar)
         bar.progress = p.percent
-        self.query_one("#lbl-speed", Label).update(f"{p.files_processed}/{p.files_total} files")
+        self.query_one("#lbl-speed", Label).update(
+            f"{p.files_processed}/{p.files_total} files"
+        )
 
     def _append_log(self, level: str, msg: str) -> None:
         log = self.query_one("#log-viewer", RichLog)
@@ -228,6 +267,7 @@ class AcquireScreen(Screen):
             cancel_btn.disabled = False
         elif result.get("success"):
             from screens.complete import CompleteScreen
+
             self.app.push_screen(CompleteScreen(evidence_id=self.evidence_id))
         else:
             self.query_one("#lbl-status", Label).update(
